@@ -7,7 +7,7 @@ jobs:
   portable:
     uses: ./.github/workflows/sdks-part2-ci.yml
   jvm:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -34,7 +34,7 @@ jobs:
             src/test/kotlin/$src/ClientChecks.kt -include-runtime -d "$RUNNER_TEMP/checks.jar"
           java -cp "$RUNNER_TEMP/checks.jar" com.blastoinc.android.ClientChecks
   dotnet:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -42,7 +42,7 @@ jobs:
           dotnet-version: '8.0.x'
       - run: dotnet run --project packages/dotnet/OfflineTests -p:NuGetAudit=false
   ruby:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
@@ -51,7 +51,7 @@ jobs:
       - run: ruby -Ilib test/client_test.rb
         working-directory: packages/ruby
   swift:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: swift-actions/setup-swift@v2
@@ -59,7 +59,7 @@ jobs:
           swift-version: '6.0'
       - run: swift test --package-path packages/mobile/ios
   flutter:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: packages/mobile/flutter
