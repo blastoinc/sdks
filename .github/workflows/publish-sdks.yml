@@ -1,0 +1,211 @@
+name: Publish SDKs
+
+# Builds and checks every SDK package, then publishes it to its registry when the
+# matching repository secret is configured. Jobs whose secrets are missing build
+# and pack only, then print a notice. Manual runs are dry runs unless "publish" is set.
+# Secret names and account setup are in docs/PUBLISHING.md.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to the registries (leave off for a dry run)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Test npm packages
+        run: |
+          npm test --prefix packages/js
+          npm test --prefix packages/generic/cli
+          for d in packages/mobile/react-native packages/desktop/electron packages/desktop/tauri/guest-js; do
+            (cd "$d" && node --test)
+          done
+      - name: Pack npm packages
+        run: |
+          for d in packages/js packages/generic/cli packages/mobile/react-native packages/desktop/electron packages/desktop/tauri/guest-js; do
+            (cd "$d" && npm pack --dry-run)
+          done
+      - name: Publish npm packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          publish=false
+          if [[ "$GITHUB_REF" == refs/tags/v* ]] || [ "${{ inputs.publish }}" = "true" ]; then publish=true; fi
+          if [ "$publish" != "true" ]; then echo "Dry run. Not publishing to npm."; exit 0; fi
+          if [ -z "$NPM_TOKEN" ]; then echo "NPM_TOKEN is not configured. Skipping npm publish."; exit 0; fi
+          for d in packages/js packages/generic/cli packages/mobile/react-native packages/desktop/electron packages/desktop/tauri/guest-js; do
+            (cd "$d" && npm publish --access public)
+          done
+
+  pypi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test and build
+        run: |
+          PYTHONPATH=packages/python python3 -m unittest discover -s packages/python/tests
+          python3 -m pip install --quiet build twine
+          python3 -m build packages/python
+          python3 -m twine check packages/python/dist/*
+      - name: Publish to PyPI
+        env:
+          PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+        run: |
+          publish=false
+          if [[ "$GITHUB_REF" == refs/tags/v* ]] || [ "${{ inputs.publish }}" = "true" ]; then publish=true; fi
+          if [ "$publish" != "true" ]; then echo "Dry run. Not publishing to PyPI."; exit 0; fi
+          if [ -z "$PYPI_API_TOKEN" ]; then echo "PYPI_API_TOKEN is not configured. Skipping PyPI upload."; exit 0; fi
+          TWINE_USERNAME=__token__ TWINE_PASSWORD="$PYPI_API_TOKEN" python3 -m twine upload --skip-existing packages/python/dist/*
+
+  rubygems:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Test and build
+        working-directory: packages/ruby
+        run: |
+          ruby -Ilib test/client_test.rb
+          gem build blasto-sdk.gemspec
+      - name: Publish to RubyGems
+        working-directory: packages/ruby
+        env:
+          RUBYGEMS_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
+        run: |
+          publish=false
+          if [[ "$GITHUB_REF" == refs/tags/v* ]] || [ "${{ inputs.publish }}" = "true" ]; then publish=true; fi
+          if [ "$publish" != "true" ]; then echo "Dry run. Not publishing to RubyGems."; exit 0; fi
+          if [ -z "$RUBYGEMS_API_KEY" ]; then echo "RUBYGEMS_API_KEY is not configured. Skipping RubyGems push."; exit 0; fi
+          mkdir -p ~/.gem
+          printf -- '---\n:rubygems_api_key: %s\n' "$RUBYGEMS_API_KEY" > ~/.gem/credentials
+          chmod 0600 ~/.gem/credentials
+          gem push blasto-sdk-*.gem
+
+  nuget:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Test and pack
+        working-directory: packages/dotnet
+        run: |
+          version=0.1.0
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then version="${GITHUB_REF_NAME#v}"; fi
+          dotnet run --project OfflineTests -p:NuGetAudit=false
+          for p in Blasto.Sdk Blasto.Sdk.AspNetCore; do
+            dotnet pack "$p/$p.csproj" -c Release -o out -p:NuGetAudit=false \
+              "/p:PackageId=$p" "/p:Version=$version" /p:PackageLicenseExpression=MIT \
+              /p:Authors="Blasto Inc." /p:RepositoryUrl=https://github.com/blastoinc/sdks
+          done
+      - name: Publish to NuGet
+        working-directory: packages/dotnet
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          publish=false
+          if [[ "$GITHUB_REF" == refs/tags/v* ]] || [ "${{ inputs.publish }}" = "true" ]; then publish=true; fi
+          if [ "$publish" != "true" ]; then echo "Dry run. Not publishing to NuGet."; exit 0; fi
+          if [ -z "$NUGET_API_KEY" ]; then echo "NUGET_API_KEY is not configured. Skipping NuGet push."; exit 0; fi
+          dotnet nuget push "out/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+  pubdev:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/mobile/flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Test and check package
+        run: |
+          flutter pub get
+          flutter test --no-pub
+          flutter pub publish --dry-run
+      - name: Publish to pub.dev
+        env:
+          PUB_CREDENTIALS: ${{ secrets.PUB_CREDENTIALS }}
+        run: |
+          publish=false
+          if [[ "$GITHUB_REF" == refs/tags/v* ]] || [ "${{ inputs.publish }}" = "true" ]; then publish=true; fi
+          if [ "$publish" != "true" ]; then echo "Dry run. Not publishing to pub.dev."; exit 0; fi
+          if [ -z "$PUB_CREDENTIALS" ]; then echo "PUB_CREDENTIALS is not configured. Skipping pub.dev upload."; exit 0; fi
+          mkdir -p "$HOME/.config/dart"
+          printf '%s' "$PUB_CREDENTIALS" > "$HOME/.config/dart/pub-credentials.json"
+          flutter pub publish --force
+
+  maven:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build JVM SDK
+        working-directory: packages/jvm
+        run: mvn -B -q -DskipTests=false verify
+      - name: Publish to Maven Central
+        working-directory: packages/jvm
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          publish=false
+          if [[ "$GITHUB_REF" == refs/tags/v* ]] || [ "${{ inputs.publish }}" = "true" ]; then publish=true; fi
+          if [ "$publish" != "true" ]; then echo "Dry run. Not publishing to Maven Central."; exit 0; fi
+          if [ -z "$MAVEN_CENTRAL_USERNAME" ] || [ -z "$MAVEN_GPG_PRIVATE_KEY" ]; then
+            echo "Maven Central credentials are not configured. Skipping Maven Central upload."
+            exit 0
+          fi
+          if ! grep -q 'central-publishing-maven-plugin\|distributionManagement' pom.xml; then
+            echo "packages/jvm/pom.xml has no publishing configuration yet. Skipping Maven Central upload."
+            exit 0
+          fi
+          printf '%s' "$MAVEN_GPG_PRIVATE_KEY" | gpg --batch --import
+          mvn -B -q deploy -Dgpg.passphrase="$MAVEN_GPG_PASSPHRASE"
+
+  crates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test and package
+        run: |
+          cargo test --locked --manifest-path packages/rust/Cargo.toml
+          cargo test --locked --manifest-path packages/desktop/tauri/Cargo.toml
+          cargo package --locked --allow-dirty --manifest-path packages/rust/Cargo.toml
+      - name: Publish to crates.io
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          publish=false
+          if [[ "$GITHUB_REF" == refs/tags/v* ]] || [ "${{ inputs.publish }}" = "true" ]; then publish=true; fi
+          if [ "$publish" != "true" ]; then echo "Dry run. Not publishing to crates.io."; exit 0; fi
+          if [ -z "$CARGO_REGISTRY_TOKEN" ]; then echo "CARGO_REGISTRY_TOKEN is not configured. Skipping crates.io upload."; exit 0; fi
+          cargo publish --locked --manifest-path packages/rust/Cargo.toml --token "$CARGO_REGISTRY_TOKEN"
+          cargo publish --locked --manifest-path packages/desktop/tauri/Cargo.toml --token "$CARGO_REGISTRY_TOKEN"
