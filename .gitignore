@@ -13,3 +13,16 @@ coverage/
 *.tgz
 .phpunit.result.cache
 .DS_Store
+
+**/target/
+**/.build/
+**/.gradle/
+**/bin/Debug/
+**/bin/Release/
+**/obj/
+**/.dart_tool/
+**/.swiftpm/
+**/.flutter-plugins*
+**/local.properties
+packages/mobile/flutter/pubspec.lock
+packages/mobile/flutter/build/
