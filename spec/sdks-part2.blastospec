@@ -1,0 +1,230 @@
+{
+  "version": 5,
+  "operation": "sdks.part2.intake",
+  "revision": 1,
+  "purpose": "Report sanitized telemetry and feedback to a tenant's Blasto Core Intake Gateway. Completed submissions return 1 for HTTP 2xx and 0 on failure.",
+  "packages": {
+    "go": [
+      "net/http",
+      "Gin",
+      "Echo",
+      "Fiber",
+      "Chi"
+    ],
+    "rust": [
+      "Axum",
+      "Actix Web",
+      "Rocket"
+    ],
+    "jvm": [
+      "Java",
+      "Kotlin",
+      "Spring Boot",
+      "Ktor",
+      "Quarkus"
+    ],
+    "dotnet": [
+      ".NET 8",
+      "ASP.NET Core"
+    ],
+    "ruby": [
+      "Rack",
+      "Rails",
+      "Sinatra"
+    ],
+    "mobile/android": [
+      "Kotlin",
+      "Java",
+      "ANR watchdog",
+      "BlastoFeedbackSheet"
+    ],
+    "mobile/ios": [
+      "Swift",
+      "SwiftUI",
+      "UIKit",
+      "macOS"
+    ],
+    "mobile/react-native": [
+      "React Native",
+      "Expo",
+      "NativeCrashBridge"
+    ],
+    "mobile/flutter": [
+      "Flutter",
+      "Dart",
+      "BlastoFeedbackSheet"
+    ],
+    "desktop/electron": [
+      "main",
+      "preload",
+      "renderer"
+    ],
+    "desktop/tauri": [
+      "Rust plugin",
+      "JavaScript guest"
+    ]
+  },
+  "consumes": [
+    {
+      "service": "core",
+      "base_url": "{endpoint}",
+      "headers": {
+        "Authorization": "Bearer <intakeToken>",
+        "Content-Type": "application/json"
+      },
+      "required_endpoints": [
+        {
+          "method": "POST",
+          "path": "/api/intake/telemetry",
+          "required_fields": [
+            "message"
+          ],
+          "optional_fields": [
+            "context",
+            "stack"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/api/intake/bugs",
+          "required_fields": [
+            "title",
+            "description"
+          ],
+          "optional_fields": [
+            "context",
+            "attachments"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/api/intake/feature-requests",
+          "required_fields": [
+            "title",
+            "description"
+          ],
+          "optional_fields": [
+            "context",
+            "attachments"
+          ]
+        }
+      ]
+    }
+  ],
+  "privacy": {
+    "credentials": "Use only tenant intake tokens. Do not forward credentials on redirects.",
+    "redact_before_send": [
+      "emails",
+      "SSNs",
+      "credit cards",
+      "Bearer tokens",
+      "JWTs",
+      "API keys",
+      "sensitive fields and headers"
+    ],
+    "sensitive_fields": [
+      "password",
+      "passwd",
+      "secret",
+      "token",
+      "api_key",
+      "apikey",
+      "authorization",
+      "cookie",
+      "set-cookie",
+      "credit_card",
+      "ssn"
+    ],
+    "attachments": "Where supported, attach a reviewed PNG only with consent. Use filename, contentType and dataBase64. Text redaction cannot mask pixels."
+  },
+  "inputs": {
+    "route": {
+      "min": 1,
+      "max": 3
+    },
+    "authenticated": {
+      "min": 0,
+      "max": 1
+    },
+    "redacted": {
+      "min": 0,
+      "max": 1
+    },
+    "success": {
+      "min": 0,
+      "max": 1
+    }
+  },
+  "output": {
+    "min": 0,
+    "max": 1
+  },
+  "examples": [
+    {
+      "id": "telemetry",
+      "rule": "POST /api/intake/telemetry accepts a sanitized event.",
+      "inputs": {
+        "route": 1,
+        "authenticated": 1,
+        "redacted": 1,
+        "success": 1
+      },
+      "expected": 1
+    },
+    {
+      "id": "bugs",
+      "rule": "POST /api/intake/bugs accepts a sanitized bug report.",
+      "inputs": {
+        "route": 2,
+        "authenticated": 1,
+        "redacted": 1,
+        "success": 1
+      },
+      "expected": 1
+    },
+    {
+      "id": "feature-requests",
+      "rule": "POST /api/intake/feature-requests accepts a sanitized feature request.",
+      "inputs": {
+        "route": 3,
+        "authenticated": 1,
+        "redacted": 1,
+        "success": 1
+      },
+      "expected": 1
+    },
+    {
+      "id": "auth",
+      "rule": "Drop reports without an intake token.",
+      "inputs": {
+        "route": 1,
+        "authenticated": 0,
+        "redacted": 1,
+        "success": 0
+      },
+      "expected": 0
+    },
+    {
+      "id": "privacy",
+      "rule": "Drop data that cannot be sanitized and serialized.",
+      "inputs": {
+        "route": 2,
+        "authenticated": 1,
+        "redacted": 0,
+        "success": 0
+      },
+      "expected": 0
+    },
+    {
+      "id": "failure",
+      "rule": "Fail open on network, timeout, HTTP or reporting hook errors. Preserve host exception handling.",
+      "inputs": {
+        "route": 3,
+        "authenticated": 1,
+        "redacted": 1,
+        "success": 0
+      },
+      "expected": 0
+    }
+  ]
+}

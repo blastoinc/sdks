@@ -25,7 +25,13 @@ packages/generic/cli/bin/blasto-report report bug --title "Checkout failed" \
 
 ### Part 2
 
-Additional languages will have their own directories under [packages/](packages/).
+Backend, mobile and desktop SDKs are in the repository now. See the [Part 2 setup index](docs/setup/part2-index.md).
+
+| Platform | Walkthroughs |
+| --- | --- |
+| Backend | [Go](docs/setup/go.md) \| [Rust](docs/setup/rust.md) \| [Java and Kotlin](docs/setup/jvm.md) \| [C# and .NET](docs/setup/dotnet.md) \| [Ruby](docs/setup/ruby.md) |
+| Mobile | [Android](docs/setup/android.md) \| [iOS and macOS](docs/setup/ios.md) \| [React Native](docs/setup/react-native.md) \| [Flutter](docs/setup/flutter.md) |
+| Desktop | [Electron](docs/setup/electron.md) \| [Tauri](docs/setup/tauri.md) |
 
 ## Reporting issues with the SDKs
 

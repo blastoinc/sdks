@@ -1,0 +1,74 @@
+name: Part 2 SDK tests
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    uses: ./.github/workflows/sdks-part2-ci.yml
+  jvm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12.1'
+      - run: gradle --offline -p packages/jvm/offline test
+      - name: Install the Kotlin compiler if missing
+        run: |
+          if ! command -v kotlinc >/dev/null; then
+            curl --fail --location --retry 3 --output "$RUNNER_TEMP/kotlin.zip" \
+              https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip
+            unzip -q "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP"
+            echo "$RUNNER_TEMP/kotlinc/bin" >> "$GITHUB_PATH"
+          fi
+      - name: Android client and crash handler without the Android SDK
+        working-directory: packages/mobile/android
+        run: |
+          src=com/blastoinc/android
+          kotlinc src/main/kotlin/$src/{BlastoClient,BlastoCrashHandler}.kt \
+            src/test/kotlin/$src/ClientChecks.kt -include-runtime -d "$RUNNER_TEMP/checks.jar"
+          java -cp "$RUNNER_TEMP/checks.jar" com.blastoinc.android.ClientChecks
+  dotnet:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet run --project packages/dotnet/OfflineTests -p:NuGetAudit=false
+  ruby:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby -Ilib test/client_test.rb
+        working-directory: packages/ruby
+  swift:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: '6.0'
+      - run: swift test --package-path packages/mobile/ios
+  flutter:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: packages/mobile/flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter precache --linux
+      - name: Prepare the standard Flutter and flutter_test SDK packages
+        run: flutter pub get --offline || flutter pub get
+      - run: flutter test --no-pub

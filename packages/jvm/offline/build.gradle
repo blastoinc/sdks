@@ -1,0 +1,16 @@
+plugins { id 'java' }
+
+// The framework adapters and JUnit entry points live in the parent build.
+sourceSets {
+    main.java {
+        srcDirs = ['../src/main/java', '../src/test/java']
+        include 'com/blastoinc/sdk/*.java'
+        exclude '**/*Test.java'
+    }
+}
+compileJava.options.release = 11
+tasks.register('contracts', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.blastoinc.sdk.ClientChecks'
+}
+test.dependsOn contracts

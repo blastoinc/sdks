@@ -1,0 +1,44 @@
+name: Part 2 portable SDKs
+on: workflow_call
+permissions:
+  contents: read
+
+jobs:
+  go:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: packages/go/go.mod
+          cache: false
+      - run: go test -v ./...
+        working-directory: packages/go
+  rust:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --offline --locked --manifest-path packages/rust/Cargo.toml
+      - run: cargo test --offline --locked --manifest-path packages/desktop/tauri/Cargo.toml
+  javascript:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        package: [mobile/react-native, desktop/electron, desktop/tauri/guest-js]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test
+        working-directory: packages/${{ matrix.package }}
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/verify-part2.mjs
+      - run: python3 scripts/blastospec_coverage.py
+      - run: python3 -m unittest scripts/test_blastospec_coverage.py
