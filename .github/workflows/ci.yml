@@ -1,0 +1,47 @@
+name: SDK tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  generic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm test --prefix packages/generic/cli
+      - run: npm install --ignore-scripts --prefix packages/generic/tests
+      - run: npm test --prefix packages/generic/tests
+      - run: "! git grep -n $'\\u2014'"
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.1', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+      - run: php packages/php/tests/run.php
+      - run: php -n packages/php/tests/run.php
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm test --prefix packages/js
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: PYTHONPATH=packages/python python3 -m unittest discover -s packages/python/tests

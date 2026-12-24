@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blasto.dev/schemas/bug-report.schema.json",
+  "title": "bug-report",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "description": {
+      "type": "string"
+    },
+    "context": {
+      "type": "object"
+    },
+    "exception": {
+      "type": "object",
+      "required": [
+        "type",
+        "stack"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "stack": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "additionalProperties": false
+}

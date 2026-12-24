@@ -1,0 +1,29 @@
+{
+  "resourceLogs": [{
+    "resource": { "attributes": [
+      { "key": "service.name", "value": { "stringValue": "storefront" } }
+    ] },
+    "scopeLogs": [{
+      "scope": { "name": "checkout" },
+      "logRecords": [
+        {
+          "severityNumber": 17,
+          "severityText": "ERROR",
+          "body": { "stringValue": "Checkout failed for [REDACTED]" },
+          "attributes": [
+            { "key": "exception.type", "value": { "stringValue": "TimeoutError" } },
+            { "key": "http.route", "value": { "stringValue": "/checkout" } }
+          ]
+        },
+        {
+          "severityNumber": 9,
+          "severityText": "INFO",
+          "body": { "stringValue": "Feature requested" },
+          "attributes": [
+            { "key": "feature.name", "value": { "stringValue": "Saved carts" } }
+          ]
+        }
+      ]
+    }]
+  }]
+}

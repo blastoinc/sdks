@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blasto.dev/schemas/intake-envelope.schema.json",
+  "title": "One batch entry",
+  "type": "object",
+  "properties": {
+    "type": {
+      "enum": [
+        "bug",
+        "feature"
+      ]
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "type",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "type": {
+          "const": "bug"
+        },
+        "payload": {
+          "$ref": "bug-report.schema.json"
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "feature"
+        },
+        "payload": {
+          "$ref": "feature-request.schema.json"
+        }
+      }
+    }
+  ]
+}

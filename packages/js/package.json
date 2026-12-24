@@ -1,0 +1,61 @@
+{
+  "name": "@blasto/sdk",
+  "version": "0.1.0",
+  "description": "Blasto Core Intake Gateway SDK for Node, edge and browsers",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "src",
+    "docs"
+  ],
+  "types": "./src/index.d.ts",
+  "main": "./src/index.js",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    },
+    "./express": {
+      "types": "./src/adapters/express.d.ts",
+      "import": "./src/adapters/express.js"
+    },
+    "./fastify": {
+      "types": "./src/adapters/fastify.d.ts",
+      "import": "./src/adapters/fastify.js"
+    },
+    "./nestjs": {
+      "types": "./src/adapters/nestjs.d.ts",
+      "import": "./src/adapters/nestjs.js"
+    },
+    "./hono": {
+      "types": "./src/adapters/hono.d.ts",
+      "import": "./src/adapters/hono.js"
+    },
+    "./nextjs": {
+      "types": "./src/adapters/nextjs.d.ts",
+      "import": "./src/adapters/nextjs.js"
+    },
+    "./koa": {
+      "types": "./src/adapters/koa.d.ts",
+      "import": "./src/adapters/koa.js"
+    },
+    "./react": {
+      "types": "./src/adapters/react.d.ts",
+      "import": "./src/adapters/react.js"
+    },
+    "./vue": {
+      "types": "./src/adapters/vue.d.ts",
+      "import": "./src/adapters/vue.js"
+    },
+    "./browser": {
+      "types": "./src/adapters/browser.d.ts",
+      "import": "./src/adapters/browser.js"
+    }
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

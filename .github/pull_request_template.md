@@ -1,0 +1,2 @@
+- [ ] Did you update the BlastoSpec and public walkthroughs for changes in behavior?
+- [ ] Do tests cover redaction, queue limits and failure handling for the affected code?

@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "operation": "sdks.intake.v1",
+  "revision": 1,
+  "purpose": "Return 1 to admit a sanitized gateway event for delivery or 0 to drop it. Routes 1 through 7 follow the first seven examples.",
+  "inputs": {
+    "route": {
+      "min": 1,
+      "max": 7
+    },
+    "authenticated": {
+      "min": 0,
+      "max": 1
+    },
+    "redacted": {
+      "min": 0,
+      "max": 1
+    },
+    "duplicate": {
+      "min": 0,
+      "max": 1
+    },
+    "limited": {
+      "min": 0,
+      "max": 1
+    },
+    "full": {
+      "min": 0,
+      "max": 1
+    },
+    "dropnewest": {
+      "min": 0,
+      "max": 1
+    },
+    "dryrun": {
+      "min": 0,
+      "max": 1
+    },
+    "networkfails": {
+      "min": 0,
+      "max": 1
+    },
+    "adapter": {
+      "min": 0,
+      "max": 1
+    }
+  },
+  "output": {
+    "min": 0,
+    "max": 1
+  },
+  "examples": [
+    {
+      "id": "bug",
+      "rule": "POST /v1/intake/bugs accepts redacted reportBug, report_bug and captureException payloads with a tenant intake key.",
+      "inputs": { "route": 1, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
+      "expected": 1
+    },
+    {
+      "id": "feature",
+      "rule": "POST /v1/intake/features accepts submitFeatureRequest and submit_feature_request.",
+      "inputs": { "route": 2, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
+      "expected": 1
+    },
+    {
+      "id": "batch",
+      "rule": "POST /v1/intake/batch accepts a bounded array of individually redacted bug and feature envelopes.",
+      "inputs": { "route": 3, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
+      "expected": 1
+    },
+    {
+      "id": "logs",
+      "rule": "POST /v1/intake/otlp/v1/logs accepts scrubbed OTLP JSON. Keep resource attributes free of PII.",
+      "inputs": { "route": 4, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
+      "expected": 1
+    },
+    {
+      "id": "presign",
+      "rule": "POST /v1/intake/attachments/presign requests upload instructions for a reviewed, masked attachment.",
+      "inputs": { "route": 5, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
+      "expected": 1
+    },
+    {
+      "id": "metadata",
+      "rule": "POST /v1/intake/attachments/metadata associates a completed upload with a report.",
+      "inputs": { "route": 6, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
+      "expected": 1
+    },
+    {
+      "id": "health",
+      "rule": "GET /v1/intake/health checks the tenant gateway using the same authentication.",
+      "inputs": { "route": 7, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
+      "expected": 1
+    },
+    {
+      "id": "auth",
+      "rule": "Send only to the Blasto Core Intake Gateway with Authorization Bearer or X-Blasto-Intake-Key. Reject missing credentials.",
+      "inputs": { "route": 1, "authenticated": 0, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
+      "expected": 0
+    },
+    {
+      "id": "privacy",
+      "rule": "Redact emails, SSNs, credit cards, auth headers, cookies, passwords, bearer tokens, API keys and denied fields before enqueueing.",
+      "inputs": { "route": 1, "authenticated": 1, "redacted": 0, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
+      "expected": 0
+    },
+    {
+      "id": "duplicate",
+      "rule": "Suppress repeated route and sanitized title within the storm breaker window.",
+      "inputs": { "route": 1, "authenticated": 1, "redacted": 1, "duplicate": 1, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
+      "expected": 0
+    },
+    {
+      "id": "rate",
+      "rule": "Drop over-budget events without waiting for the rate window to reset.",
+      "inputs": { "route": 1, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 1, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
+      "expected": 0
+    },
+    {
+      "id": "oldest",
+      "rule": "A full queue with drop-oldest evicts the oldest pending report and accepts this one.",
+      "inputs": { "route": 1, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 1, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
+      "expected": 1
+    },
+    {
+      "id": "newest",
+      "rule": "A full queue with drop-newest rejects the incoming report.",
+      "inputs": { "route": 1, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 1, "dropnewest": 1, "dryrun": 0, "networkfails": 0, "adapter": 0 },
+      "expected": 0
+    },
+    {
+      "id": "offline",
+      "rule": "blasto report bug and blasto report feature with --dry-run print redacted JSON offline without enqueueing.",
+      "inputs": { "route": 1, "authenticated": 0, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 1, "networkfails": 0, "adapter": 0 },
+      "expected": 0
+    },
+    {
+      "id": "failure",
+      "rule": "Network failure after admission does not affect the host. Use short timeouts and best-effort flush.",
+      "inputs": { "route": 1, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 1, "adapter": 0 },
+      "expected": 1
+    },
+    {
+      "id": "adapter",
+      "rule": "Optional adapters enqueue sanitized reports without network waits. Preserve host exception handling.",
+      "inputs": { "route": 1, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 1 },
+      "expected": 1
+    }
+  ]
+}

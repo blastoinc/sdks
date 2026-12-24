@@ -1,0 +1,23 @@
+{
+  "name": "@blasto/report",
+  "version": "0.1.0",
+  "description": "Send a single redacted report to the Blasto Core Intake Gateway",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "blasto": "bin/blasto-report",
+    "blasto-report": "bin/blasto-report"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "report.js"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "prepack": "node pack.js"
+  }
+}
