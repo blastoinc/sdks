@@ -22,7 +22,7 @@ The adapter listens for the same error events as `window.onerror`, plus `unhandl
 
 ## Page exit
 
-Fetch uses `keepalive` and a bearer header. Browsers cannot attach a custom authorization header with `sendBeacon`. To enable beacons for pending events, configure `beaconUrl: '/reports'` only when your app serves a trusted same-origin relay. It must accept JSON at `/reports/v1/intake/bugs` and `/reports/v1/intake/features`, validate origin and payload, rate limit requests and attach the tenant intake key when forwarding to the gateway. Never put the key in the URL or body. A rejected beacon falls back to authenticated fetch.
+Fetch uses `keepalive` and a bearer header. Browsers cannot attach a custom authorization header with `sendBeacon`. To enable beacons for pending events, configure `beaconUrl: '/reports'` only when your app serves a trusted same-origin relay. It must accept JSON at `/reports/api/intake/bugs` and `/reports/api/intake/feature-requests`, validate origin and payload, rate limit requests and attach the tenant intake key when forwarding to the gateway. Never put the key in the URL or body. A rejected beacon falls back to authenticated fetch.
 
 ## Opt-in screenshot
 

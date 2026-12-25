@@ -1,6 +1,6 @@
 # OTLP over HTTP
 
-Use the tenant's full logs endpoint `{coreUrl}/v1/intake/otlp/v1/logs` with HTTP JSON. Configure the **logs-specific** URL in the exporter so it does not append another path. Add `Authorization: Bearer <BLASTO_INTAKE_KEY>` or `X-Blasto-Intake-Key` using the tenant's secret configuration. The exporter needs only intake credentials.
+Use the tenant's full logs endpoint `{coreUrl}/api/intake/otlp/v1/logs` with HTTP JSON. Configure the **logs-specific** URL in the exporter so it does not append another path. Add `Authorization: Bearer <BLASTO_INTAKE_KEY>` or `X-Blasto-Intake-Key` using the tenant's secret configuration. The exporter needs only intake credentials.
 
 ## Test the endpoint
 
@@ -11,7 +11,7 @@ curl --silent --show-error --fail --max-time 2 \
   -H "Authorization: Bearer $BLASTO_INTAKE_KEY" \
   -H "Content-Type: application/json" \
   --data-binary @otlp-example.json \
-  "$BLASTO_CORE_URL/v1/intake/otlp/v1/logs"
+  "$BLASTO_CORE_URL/api/intake/otlp/v1/logs"
 ```
 
 Expect HTTP 200. If the exporter reports a path error, inspect its final URL without logging headers.
@@ -27,7 +27,7 @@ The [OpenAPI request schema](../openapi.yaml) checks the outer JSON structure. E
 | Resource `service.name` | `context.service` | Allow only known service labels |
 | Record `http.route` | `context.route` | Use a route template without parameters or a query |
 | `exception.type` and `exception.stacktrace` | `exception.type` and `exception.stack` | Remove arguments and redact stack text. Supply an empty stack when absent |
-| `feature.name` | Feature `title` | For explicit user requests, send a sanitized title to `/v1/intake/features` |
+| `feature.name` | Feature `title` | For explicit user requests, send a sanitized title to `/api/intake/feature-requests` |
 
 Choose one delivery path per event to avoid duplicates. Apply filtering **in the app before export**, including resource, scope and record attributes. Allowlist useful keys, drop custom denied fields and raw headers, and scrub emails, bearer tokens, API keys, cookies, passwords, SSNs and credit cards in free text. Discard unreviewed binary data.
 

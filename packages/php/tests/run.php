@@ -98,9 +98,9 @@ runTest('queued gateway requests, exception, failure isolation', function ($clie
     check(!$recorder->calls);
     $recorder->fail = true;
     check($client->flush() === 2 && $client->flush() === 0);
-    foreach (['bugs', 'features', 'bugs'] as $i => $path) {
+    foreach (['bugs', 'feature-requests', 'bugs'] as $i => $path) {
         $call = $recorder->calls[$i];
-        check($call['url'] === 'https://example.test/base/v1/intake/' . $path);
+        check($call['url'] === 'https://example.test/base/api/intake/' . $path);
         check(in_array('Authorization: Bearer tenant-key', $call['headers'], true));
         check($call['timeoutMs'] > 0 && $call['timeoutMs'] <= 1500);
         check(!preg_match('/tenant-key|alice|example.org/', $call['body']));
@@ -206,7 +206,7 @@ runTest('HTTP transport builds bounded POST without following redirects', functi
     $status = 202;
     $transport = new HttpTransport();
     $headers = ['Authorization: Bearer fake'];
-    $endpoint = 'https://example.test/v1/intake/bugs';
+    $endpoint = 'https://example.test/api/intake/bugs';
     $success = $transport->send($endpoint, '{}', $headers, 350);
     check($url === $endpoint);
     if (function_exists('curl_init')) {

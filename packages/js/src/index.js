@@ -116,8 +116,8 @@ export class BlastoClient {
     }
   }
 
-  reportBug(report, context) { return this.#enqueue('/v1/intake/bugs', report, context) }
-  submitFeatureRequest(report, context) { return this.#enqueue('/v1/intake/features', report, context) }
+  reportBug(report, context) { return this.#enqueue('/api/intake/bugs', report, context) }
+  submitFeatureRequest(report, context) { return this.#enqueue('/api/intake/feature-requests', report, context) }
 
   captureException(error, context = {}) {
     try {
@@ -137,7 +137,7 @@ export class BlastoClient {
       const payload = { title, description }
       if (description !== undefined && typeof description !== 'string') return false
       if (exception !== undefined) {
-        if (path !== '/v1/intake/bugs' || typeof exception.type !== 'string' || typeof exception.stack !== 'string') return false
+        if (path !== '/api/intake/bugs' || typeof exception.type !== 'string' || typeof exception.stack !== 'string') return false
         payload.exception = { type: exception.type, stack: exception.stack }
       }
       payload.context = input.context ?? context ?? undefined

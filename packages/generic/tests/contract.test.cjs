@@ -18,7 +18,7 @@ for (const name of ['bug-report', 'feature-request', 'intake-envelope']) {
 }
 
 function request(path) {
-  const schema = api.paths['/v1/intake/' + path].post.requestBody.content['application/json'].schema
+  const schema = api.paths['/api/intake/' + path].post.requestBody.content['application/json'].schema
   return ajv.compile(JSON.parse(JSON.stringify(schema, (k, v) => k === '$ref' ? schemas.get(v) ?? v : v)))
 }
 
@@ -54,7 +54,7 @@ test('bug and feature schemas reject invalid input and discriminate batch entrie
   const bug = { title: 'Checkout', exception: { type: 'Error', stack: '' }, context: { step: 3 } }
   const feature = { title: 'Saved carts', description: 'Keep items' }
   const bugs = request('bugs')
-  const features = request('features')
+  const features = request('feature-requests')
   const batch = request('batch')
   assert.ok(bugs(bug))
   assert.ok(features(feature))

@@ -76,9 +76,9 @@ class CoreTests(unittest.TestCase):
             self.assertTrue(client.capture_exception(error))
         self.assertTrue(client.flush())
         self.assertEqual(transport.call_count, 3)
-        for index, path in enumerate(("bugs", "features", "bugs")):
+        for index, path in enumerate(("bugs", "feature-requests", "bugs")):
             url, body, headers, timeout = transport.call_args_list[index].args
-            self.assertEqual(url, "https://example.test/tenant/v1/intake/" + path)
+            self.assertEqual(url, "https://example.test/tenant/api/intake/" + path)
             self.assertEqual(headers["Authorization"], "Bearer test-key")
             self.assertEqual(timeout, 1.5)
             self.assertNotRegex(body.decode(), "test-key|bob|private@")
@@ -119,7 +119,7 @@ class CoreTests(unittest.TestCase):
 
     @patch("blasto_sdk.client.build_opener")
     def test_urllib_transport(self, opener):
-        _post("https://example.test/v1/intake/bugs", b"{}", {"Authorization": "Bearer abc"}, 0.5)
+        _post("https://example.test/api/intake/bugs", b"{}", {"Authorization": "Bearer abc"}, 0.5)
         handler = opener.call_args.args[0]
         self.assertIsInstance(handler, _NoRedirects)
         self.assertIsNone(handler.redirect_request())

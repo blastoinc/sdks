@@ -9,7 +9,7 @@ security:
   - bearer: []
   - intakeKey: []
 paths:
-  /v1/intake/bugs:
+  /api/intake/bugs:
     post:
       operationId: reportBug
       requestBody:
@@ -23,7 +23,7 @@ paths:
           $ref: '#/components/responses/Accepted'
         default:
           $ref: '#/components/responses/Error'
-  /v1/intake/features:
+  /api/intake/feature-requests:
     post:
       operationId: submitFeatureRequest
       requestBody:
@@ -37,7 +37,7 @@ paths:
           $ref: '#/components/responses/Accepted'
         default:
           $ref: '#/components/responses/Error'
-  /v1/intake/batch:
+  /api/intake/batch:
     post:
       operationId: submitBatch
       requestBody:
@@ -59,7 +59,7 @@ paths:
           $ref: '#/components/responses/Accepted'
         default:
           $ref: '#/components/responses/Error'
-  /v1/intake/attachments/presign:
+  /api/intake/attachments/presign:
     post:
       operationId: presignAttachment
       requestBody:
@@ -86,7 +86,7 @@ paths:
                   uploadUrl: { type: string, format: uri }
         default:
           $ref: '#/components/responses/Error'
-  /v1/intake/attachments/metadata:
+  /api/intake/attachments/metadata:
     post:
       operationId: registerAttachment
       requestBody:
@@ -104,7 +104,7 @@ paths:
           $ref: '#/components/responses/Accepted'
         default:
           $ref: '#/components/responses/Error'
-  /v1/intake/otlp/v1/logs:
+  /api/intake/otlp/v1/logs:
     post:
       operationId: exportLogs
       requestBody:
@@ -135,7 +135,7 @@ paths:
           description: OTLP logs received
         default:
           $ref: '#/components/responses/Error'
-  /v1/intake/health:
+  /api/intake/health:
     get:
       operationId: checkHealth
       responses:

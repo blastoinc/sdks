@@ -11,7 +11,7 @@ Check connectivity once from a terminal. Disable shell tracing around commands t
 ```sh
 curl --silent --show-error --fail --max-time 2 \
   -H "Authorization: Bearer $BLASTO_INTAKE_KEY" \
-  "$BLASTO_CORE_URL/v1/intake/health"
+  "$BLASTO_CORE_URL/api/intake/health"
 ```
 
 A 200 response confirms availability. For a 401 or 403, verify the key and tenant URL. On a 429, drop the event and reduce the admission rate. Do not forward the intake header across redirects.
@@ -26,13 +26,13 @@ A 200 response confirms availability. For a 401 or 403, verify the key and tenan
 
 | Operation | Path | Request |
 | --- | --- | --- |
-| Bug or exception | `POST /v1/intake/bugs` | [Bug report](schemas/bug-report.schema.json) |
-| Feature | `POST /v1/intake/features` | [Feature request](schemas/feature-request.schema.json) |
-| Batch | `POST /v1/intake/batch` | `items` containing 1 to 100 [envelopes](schemas/intake-envelope.schema.json) |
-| Attachment instructions | `POST /v1/intake/attachments/presign` | `filename`, `contentType`, `sizeBytes` |
-| Attachment association | `POST /v1/intake/attachments/metadata` | `attachmentId`, `reportId` |
-| OTLP logs | `POST /v1/intake/otlp/v1/logs` | [Example](otlp/otlp-example.json) |
-| Availability | `GET /v1/intake/health` | Empty |
+| Bug or exception | `POST /api/intake/bugs` | [Bug report](schemas/bug-report.schema.json) |
+| Feature | `POST /api/intake/feature-requests` | [Feature request](schemas/feature-request.schema.json) |
+| Batch | `POST /api/intake/batch` | `items` containing 1 to 100 [envelopes](schemas/intake-envelope.schema.json) |
+| Attachment instructions | `POST /api/intake/attachments/presign` | `filename`, `contentType`, `sizeBytes` |
+| Attachment association | `POST /api/intake/attachments/metadata` | `attachmentId`, `reportId` |
+| OTLP logs | `POST /api/intake/otlp/v1/logs` | [Example](otlp/otlp-example.json) |
+| Availability | `GET /api/intake/health` | Empty |
 
 Try a synthetic batch in a test tenant. For a single bug or feature, send only the corresponding `payload` object to the individual endpoint.
 
