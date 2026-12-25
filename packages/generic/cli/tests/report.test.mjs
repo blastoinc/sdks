@@ -20,7 +20,7 @@ test('both commands use authenticated JSON and exit successfully', async () => {
     const rc = await run(['report', kind, '--title', 'Please fix', '--context', '{"owner":"private"}'],
       env, console, async (url, opts) => { sent = { url, ...opts }; return { ok: true } })
     assert.equal(rc, 0)
-    assert.equal(sent.url, 'https://example.test/v1/intake/' + kind + 's')
+    assert.equal(sent.url, 'https://example.test/api/intake/' + (kind === 'bug' ? 'bugs' : 'feature-requests'))
     assert.equal(sent.headers.Authorization, 'Bearer tenant-123')
     assert.equal(JSON.parse(sent.body).context.owner, '[REDACTED]')
   }

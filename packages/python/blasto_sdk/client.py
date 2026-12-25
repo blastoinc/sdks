@@ -115,10 +115,10 @@ class BlastoClient:
         atexit.register(_shutdown, weakref.ref(self))
 
     def report_bug(self, title, description=None, *, context=None):
-        return self._enqueue("/v1/intake/bugs", title, description, context)
+        return self._enqueue("/api/intake/bugs", title, description, context)
 
     def submit_feature_request(self, title, description=None, *, context=None):
-        return self._enqueue("/v1/intake/features", title, description, context)
+        return self._enqueue("/api/intake/feature-requests", title, description, context)
 
     def capture_exception(self, error, *, context=None):
         try:
@@ -127,7 +127,7 @@ class BlastoClient:
                 traceback.walk_tb(error.__traceback__), limit=-20, lookup_lines=False
             )
             stack = "\n".join(f"{f.name} {f.filename}:{f.lineno}" for f in frames)
-            return self._enqueue("/v1/intake/bugs", str(error) or type(error).__name__,
+            return self._enqueue("/api/intake/bugs", str(error) or type(error).__name__,
                                  None, context, {"type": type(error).__name__, "stack": stack})
         except Exception:
             return False

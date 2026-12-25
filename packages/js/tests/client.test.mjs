@@ -36,7 +36,7 @@ test('capture schedules one FIFO drain, snapshots data and never leaks the key i
   const pending = client.flush()
   assert.equal(client.flush(), pending)
   assert.equal(await pending, 3)
-  assert.deepEqual(calls.map(x => x.url), ['bugs', 'features', 'bugs'].map(p => config.coreUrl + 'v1/intake/' + p))
+  assert.deepEqual(calls.map(x => x.url), ['bugs', 'feature-requests', 'bugs'].map(p => config.coreUrl + 'api/intake/' + p))
   for (const call of calls) {
     assert.equal(call.method, 'POST')
     assert.equal(call.headers.Authorization, 'Bearer ' + config.intakeKey)
@@ -107,7 +107,7 @@ test('beacon only uses a same-origin relay, with sanitized content and no key', 
   const client = new BlastoClient({ ...config, beaconUrl: '/reports' })
   client.reportBug('bad a@b.com')
   await client.flushBeacon()
-  assert.equal(beacons[0][0], 'https://app.test/reports/v1/intake/bugs')
+  assert.equal(beacons[0][0], 'https://app.test/reports/api/intake/bugs')
   assert.doesNotMatch(await beacons[0][1].text(), /tenant-intake|a@b.com/)
   const direct = new BlastoClient({ ...config, fetch: () => ({ ok: true }) })
   direct.reportBug('direct')

@@ -52,43 +52,43 @@
   "examples": [
     {
       "id": "bug",
-      "rule": "POST /v1/intake/bugs accepts redacted reportBug, report_bug and captureException payloads with a tenant intake key.",
+      "rule": "POST /api/intake/bugs accepts redacted reportBug, report_bug and captureException payloads with a tenant intake key.",
       "inputs": { "route": 1, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
       "expected": 1
     },
     {
       "id": "feature",
-      "rule": "POST /v1/intake/features accepts submitFeatureRequest and submit_feature_request.",
+      "rule": "POST /api/intake/feature-requests accepts submitFeatureRequest and submit_feature_request.",
       "inputs": { "route": 2, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
       "expected": 1
     },
     {
       "id": "batch",
-      "rule": "POST /v1/intake/batch accepts a bounded array of individually redacted bug and feature envelopes.",
+      "rule": "POST /api/intake/batch accepts a bounded array of individually redacted bug and feature envelopes.",
       "inputs": { "route": 3, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
       "expected": 1
     },
     {
       "id": "logs",
-      "rule": "POST /v1/intake/otlp/v1/logs accepts scrubbed OTLP JSON. Keep resource attributes free of PII.",
+      "rule": "POST /api/intake/otlp/v1/logs accepts scrubbed OTLP JSON. Keep resource attributes free of PII.",
       "inputs": { "route": 4, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
       "expected": 1
     },
     {
       "id": "presign",
-      "rule": "POST /v1/intake/attachments/presign requests upload instructions for a reviewed, masked attachment.",
+      "rule": "POST /api/intake/attachments/presign requests upload instructions for a reviewed, masked attachment.",
       "inputs": { "route": 5, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
       "expected": 1
     },
     {
       "id": "metadata",
-      "rule": "POST /v1/intake/attachments/metadata associates a completed upload with a report.",
+      "rule": "POST /api/intake/attachments/metadata associates a completed upload with a report.",
       "inputs": { "route": 6, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
       "expected": 1
     },
     {
       "id": "health",
-      "rule": "GET /v1/intake/health checks the tenant gateway using the same authentication.",
+      "rule": "GET /api/intake/health checks the tenant gateway using the same authentication.",
       "inputs": { "route": 7, "authenticated": 1, "redacted": 1, "duplicate": 0, "limited": 0, "full": 0, "dropnewest": 0, "dryrun": 0, "networkfails": 0, "adapter": 0 },
       "expected": 1
     },

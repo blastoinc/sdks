@@ -29,13 +29,13 @@ final class BlastoClient
     public function reportBug(string|BugReport $report, array $context = []): bool
     {
         $bug = is_string($report) ? new BugReport($report, context: $context) : $report;
-        return $this->enqueue('/v1/intake/bugs', $bug);
+        return $this->enqueue('/api/intake/bugs', $bug);
     }
 
     public function submitFeatureRequest(string|FeatureRequest $request, array $context = []): bool
     {
         $feature = is_string($request) ? new FeatureRequest($request, context: $context) : $request;
-        return $this->enqueue('/v1/intake/features', $feature);
+        return $this->enqueue('/api/intake/feature-requests', $feature);
     }
 
     public function captureException(\Throwable $error, array $context = []): bool
@@ -46,7 +46,7 @@ final class BlastoClient
             $frames[] = ($frame['class'] ?? '') . ($frame['type'] ?? '') . ($frame['function'] ?? '')
                 . ' ' . ($frame['file'] ?? '') . ':' . ($frame['line'] ?? '');
         }
-        return $this->enqueue('/v1/intake/bugs', $bug, [
+        return $this->enqueue('/api/intake/bugs', $bug, [
             'type' => $error::class, 'stack' => implode("\n", $frames),
         ]);
     }
