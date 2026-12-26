@@ -4,13 +4,22 @@
 
 ## 1. Add BlastoSDK
 
-Use Swift 5.9+, iOS 15+ or macOS 12+. In Xcode add a local package dependency by selecting
-`packages/mobile/ios` and link the `BlastoSDK` product to your app target.
-For a Swift Package Manager host these entries belong in your package dependencies and target dependencies respectively.
+Use Swift 5.9+, iOS 15+ or macOS 12+. In Xcode choose **File > Add Package Dependencies**,
+enter `https://github.com/blastoinc/sdk-swift`, and link the `BlastoSDK` product to your app target.
+No SDK repository checkout is needed.
+
+For Swift Package Manager:
+
+~~~swift
+.package(url: "https://github.com/blastoinc/sdk-swift", from: "0.1.0")
+// In the target's dependencies array
+.product(name: "BlastoSDK", package: "sdk-swift")
+~~~
+
+Only when developing the SDK itself, use a local package dependency at `packages/mobile/ios`:
 
 ~~~swift
 .package(path: "../sdks/packages/mobile/ios")
-// In the target's dependencies array
 .product(name: "BlastoSDK", package: "ios")
 ~~~
 
