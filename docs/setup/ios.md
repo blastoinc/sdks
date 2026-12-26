@@ -4,9 +4,9 @@
 
 ## 1. Add BlastoSDK
 
-Use Swift 5.9+, iOS 15+ or macOS 12+. In Xcode add a local package dependency by selecting
-`packages/mobile/ios` and link the `BlastoSDK` product to your app target.
-For a Swift Package Manager host these entries belong in your package dependencies and target dependencies respectively.
+Use Swift 5.9+, iOS 15+ or macOS 12+. In Xcode, add the local package `packages/mobile/ios` from this checkout and link the `BlastoSDK` product to your app target. The [remote mirror](https://github.com/blastoinc/sdk-swift) is intended for simpler installation, but keep this local path until the mirror contains `Package.swift` and a release tag.
+
+For Swift Package Manager only, use these two entries in your package dependencies and target dependencies respectively.
 
 ~~~swift
 .package(path: "../sdks/packages/mobile/ios")
@@ -14,7 +14,7 @@ For a Swift Package Manager host these entries belong in your package dependenci
 .product(name: "BlastoSDK", package: "ios")
 ~~~
 
-Use your application's configuration for `endpoint` and `intakeToken`. Distribute only a scoped intake token approved for public clients.
+The only SDK setup values needed are your tenant's Intake Gateway URL (`endpoint`) and a scoped intake key (`intakeToken`). Use your application's existing configuration. Distribute only an intake token approved for public clients; no model keys or tuning are needed.
 The URLSession client sends JSON with a two-second default deadline. It rejects redirects and disables cookie storage.
 
 ## 2. Capture errors
