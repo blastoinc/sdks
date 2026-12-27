@@ -17,7 +17,7 @@ Mirrors are read-only. Open issues and pull requests in `blastoinc/sdks`, never 
 
 ### Mirror workflow
 
-`.github/workflows/mirror-sdks.yml` runs on every push to `main`, on every `v*` tag, and manually with workflow_dispatch. It calls `scripts/mirror-sync.sh` once per mirror.
+`.github/workflows/mirror-sdks.yml` runs only when started by hand with workflow_dispatch, on `main` or a `v*` tag. It calls `scripts/mirror-sync.sh` once per mirror.
 
 ### Setting up SDK_MIRROR_TOKEN
 
@@ -44,7 +44,7 @@ Packagist reads `composer.json` from the root of `blastoinc/sdk-php`.
 
 ## Release workflow
 
-`.github/workflows/publish-sdks.yml` runs when a `v*` tag is pushed, and manually with workflow_dispatch. Manual runs are dry runs unless the `publish` input is checked. Each job builds and checks its package first. A job publishes only when its secret is configured. When the secret is missing, the job prints a notice and passes, so releases are safe before every registry account exists.
+Pushing a tag starts nothing. After pushing a `v*` tag, run `.github/workflows/publish-sdks.yml` on that tag, for example `gh workflow run publish-sdks.yml --ref v0.1.0`. A run on a `v*` tag publishes. Runs on a branch are dry runs unless the `publish` input is checked. Each job builds and checks its package first. A job publishes only when its secret is configured. When the secret is missing, the job prints a notice and passes, so releases are safe before every registry account exists.
 
 | Registry | Packages | Directory | GitHub secret names |
 | --- | --- | --- | --- |

@@ -6,8 +6,6 @@ name: Publish SDKs
 # Secret names and account setup are in docs/PUBLISHING.md.
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       publish:
