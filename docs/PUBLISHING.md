@@ -17,7 +17,7 @@ Mirrors are read-only. Open issues and pull requests in `blastoinc/sdks`, never 
 
 ### Mirror workflow
 
-`.github/workflows/mirror-sdks.yml` runs on every push to `main`, on every `v*` tag, and manually with workflow_dispatch. It calls `scripts/mirror-sync.sh` once per mirror.
+`.github/workflows/mirror-sdks.yml` runs only when started by hand with workflow_dispatch, on `main` or a `v*` tag. It calls `scripts/mirror-sync.sh` once per mirror.
 
 ### Setting up SDK_MIRROR_TOKEN
 
