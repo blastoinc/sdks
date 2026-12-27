@@ -55,6 +55,8 @@ stage_tree() {
 commit_if_changed() {
   local message=$1
   git add -A
+  # Rehash tracked files even when release and main have identical sizes and timestamps.
+  git add --renormalize .
   if git diff --cached --quiet; then
     echo "No changes for ${repo}."
     return 1

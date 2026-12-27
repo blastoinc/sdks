@@ -17,7 +17,7 @@ Mirrors are read-only. Open issues and pull requests in `blastoinc/sdks`, never 
 
 ### Mirror workflow
 
-`.github/workflows/mirror-sdks.yml` runs only when started by hand with workflow_dispatch, on `main` or a `v*` tag. It calls `scripts/mirror-sync.sh` once per mirror.
+`.github/workflows/mirror-sdks.yml` runs on changes to either mirrored package, the license, the sync script or the workflow on `main`, on `v*` tag pushes and by manual dispatch. Every run reads current `main` and backfills missing release tags from history. It calls `scripts/mirror-sync.sh` once per mirror.
 
 ### Setting up SDK_MIRROR_TOKEN
 
@@ -30,7 +30,7 @@ The default `GITHUB_TOKEN` can only write to the repository that runs the workfl
 5. Generate the token and copy it.
 6. In `blastoinc/sdks`, open Settings, Secrets and variables, Actions, and add a repository secret named `SDK_MIRROR_TOKEN` with that value.
 
-Until `SDK_MIRROR_TOKEN` exists, the mirror workflow prints a notice and skips the sync, so it does not fail.
+Until `SDK_MIRROR_TOKEN` exists, the mirror workflow fails with a configuration error.
 
 A GitHub App installed on the mirror repositories with Contents read and write also works. Store a token from that app in the same secret.
 
@@ -44,7 +44,7 @@ Packagist reads `composer.json` from the root of `blastoinc/sdk-php`.
 
 ## Release workflow
 
-Pushing a tag starts nothing. After pushing a `v*` tag, run `.github/workflows/publish-sdks.yml` on that tag, for example `gh workflow run publish-sdks.yml --ref v0.1.0`. A run on a `v*` tag publishes. Runs on a branch are dry runs unless the `publish` input is checked. Each job builds and checks its package first. A job publishes only when its secret is configured. When the secret is missing, the job prints a notice and passes, so releases are safe before every registry account exists.
+Pushing a `v*` tag syncs mirrors. Registry publishing remains manual. After pushing a `v*` tag, run `.github/workflows/publish-sdks.yml` on that tag, for example `gh workflow run publish-sdks.yml --ref v0.1.0`. A run on a `v*` tag publishes. Runs on a branch are dry runs unless the `publish` input is checked. Each job builds and checks its package first. A job publishes only when its secret is configured. When the secret is missing, the job prints a notice and passes, so releases are safe before every registry account exists.
 
 | Registry | Packages | Directory | GitHub secret names |
 | --- | --- | --- | --- |
